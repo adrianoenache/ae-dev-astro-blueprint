@@ -1,0 +1,52 @@
+---
+// Import components for the page.
+import MainLayout from "../layouts/MainLayout.astro";
+
+// Test page for displaying blog collection data
+import { getCollection } from "astro:content";
+
+// Props for the page.
+const pageTitle = "Blog Astro";
+const pageDescription = "Blog Astro";
+
+// Fetch all blog posts from the collection
+const posts = await getCollection("blog");
+console.log(posts);
+---
+
+<MainLayout
+	pageTitle={pageTitle}
+	pageDescription={pageDescription}
+	pageKeywords="Blog, Astro, Collections Test"
+>
+	<h1>Teste Collection</h1>
+	<pre>
+{JSON.stringify(posts, null, 2)}
+</pre>
+
+	<ul>
+		{posts.map((post) => (
+			<li>
+				<strong>{post.data.title}</strong>
+				<br />
+				{post.data.description}
+			</li>
+		))}
+	</ul>
+	<ul>
+		{posts.map((post) => (
+			<li>
+				<strong>{post.data.title}</strong>
+				<br />
+				{post.data.description}
+				<br />
+				Tags:
+				<ul>
+					{post.data.tags.map((tag) => (
+						<li>{tag}</li>
+					))}
+				</ul>
+			</li>
+		))}
+	</ul>
+</MainLayout>

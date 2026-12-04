@@ -1,0 +1,95 @@
+---
+// Main Layout component for the application, handling the HTML structure and head elements.
+
+// Components
+import HeadDefault from "../components/head/HeadDefault.astro";
+import HeadDiscovery from "../components/head/HeadDiscovery.astro";
+import HeadSEO from "../components/head/HeadSEO.astro";
+import HeadFavicon from "../components/head/HeadFavicon.astro";
+import HeadStyleCriticalCSS from "../components/head/HeadStyleCriticalCSS.astro";
+import MainHeader from "../components/atomic-design/organisms/main-header/MainHeader.astro";
+import Menu from "../components/Menu.astro";
+import MainFooter from "../components/atomic-design/organisms/main-footer/MainFooter.astro";
+
+// Import type for the frontmatter of a post.
+import type { PostFrontmatter } from "../types/PostFrontmatter";
+
+// Styles
+import "../styles/global.css";
+
+// Props and default values for the layout component.
+export interface Props {
+	pageLang?: string; // The language of the page, defaulting to "pt-BR".
+	pageType?: string; // The type of the page.
+	pageTitle?: string; // The title of the page.
+	pageDescription?: string; // The description of the page.
+	pageKeywords?: string; // The keywords for the page.
+	pageAuthor?: string; // The author of the page.
+	pageUrl?: string; // The URL of the page.
+	pageShare?: string; // The share URL of the page.
+	frontmatter?: PostFrontmatter; // The frontmatter of the page.
+}
+
+// Default values for the props.
+const {
+	pageLang,
+	pageTitle,
+	pageDescription,
+	pageKeywords,
+	pageAuthor,
+	pageType,
+	pageUrl,
+	frontmatter,
+	pageShare,
+} = Astro.props as Props;
+
+// Default share image for the layout.
+const shareImage = "shareDefault.jpg";
+
+// Resolve the final values for the page metadata, using the frontmatter as fallback.
+const resolvedLang = pageLang ?? frontmatter?.lang ?? "pt-BR";
+const resolvedType = pageType ?? frontmatter?.type ?? "website";
+const resolvedTitle = pageTitle || frontmatter?.title;
+const resolvedDescription = pageDescription || frontmatter?.description;
+const resolvedKeywords = pageKeywords || frontmatter?.tags;
+const resolvedAuthor = pageAuthor || frontmatter?.author;
+const resolvedUrl = pageUrl || Astro.url.href;
+const resolvedShare = pageShare || frontmatter?.shareImage || shareImage;
+---
+
+<!doctype html>
+<html lang={resolvedLang} prefix="og: https://ogp.me/ns#">
+	<head>
+		<HeadDefault />
+		<HeadDiscovery />
+		<HeadFavicon />
+		<HeadSEO
+			pageLang={resolvedLang}
+			pageType={resolvedType}
+			pageTitle={resolvedTitle}
+			pageDescription={resolvedDescription}
+			pageKeywords={resolvedKeywords}
+			pageAuthor={resolvedAuthor}
+			pageUrl={resolvedUrl}
+			pageShare={resolvedShare}
+		/>
+		<HeadStyleCriticalCSS />
+		<slot name="custom-styles" />
+	</head>
+	<body>
+		<MainHeader>
+			<h1>Main Header</h1>
+			<Menu />
+		</MainHeader>
+		<main>
+			<slot />
+		</main>
+		<MainFooter>
+			<h1>Main Footer</h1>
+		</MainFooter>
+		<slot name="custom-scripts" />
+		<script type="module">
+			import("../scripts/layout.mjs");
+		</script>
+	</body>
+</html>

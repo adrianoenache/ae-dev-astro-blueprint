@@ -1,0 +1,22 @@
+{
+  "name": "tutorial",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": "24.23.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "typescript-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@astrojs/rss": "4.0.19",
+    "@astrojs/sitemap": "3.7.6",
+    "@astrojs/ts-content-mapper": "0.2.0",
+    "astro": "7.4.13",
+    "typescript": "7.0.2"
+  }
+}

@@ -1,0 +1,78 @@
+---
+// SEO component for handling meta tags and Open Graph properties.
+
+// Import the default share image.
+import shareDefault from "../../assets/head/share/shareDefault.jpg";
+
+// Environment variables for site and base URL.
+const SITE = import.meta.env.SITE;
+const SITE_NAME = "Astro Basico";
+
+// Glob import for share images.
+const shareImages = import.meta.glob(
+	"../../assets/head/share/*.{jpg,jpeg,png,webp}",
+	{
+		eager: true,
+	},
+);
+
+// Map the imported share images to a simpler object for easy access.
+const imageMap = Object.fromEntries(
+	Object.entries(shareImages).map(([path, image]: [string, any]) => [
+		path.split("/").pop(),
+		image,
+	]),
+);
+
+// Props for the SEO component.
+export interface Props {
+	pageLang?: string;
+	pageType?: string;
+	pageTitle?: string;
+	pageDescription?: string;
+	pageKeywords?: string;
+	pageAuthor?: string;
+	pageUrl?: string;
+	pageShare?: string;
+}
+
+// Destructure props with default values.
+const {
+	pageType,
+	pageTitle = "Astro Basico",
+	pageDescription = "Astro Basico",
+	pageKeywords = "Astro Basico",
+	pageLang,
+	pageAuthor = "Adriano Enache - adrianoenache@hotmail.com",
+	pageUrl,
+	pageShare,
+} = Astro.props;
+
+// Resolve the final share image URL, using the default if necessary.
+const resolvedShareImage =
+	pageShare && imageMap[pageShare]?.default?.src
+		? imageMap[pageShare].default.src
+		: shareDefault.src;
+
+// Resolve the final share image URL.
+const resolvedShareImageUrl = new URL(resolvedShareImage, SITE).href;
+---
+
+<title>{pageTitle}</title>
+<meta name="description" content={pageDescription} />
+{pageKeywords && <meta name="keywords" content={pageKeywords} />}
+<meta name="author" content={pageAuthor} />
+
+<meta property="og:title" content={pageTitle} />
+<meta property="og:description" content={pageDescription} />
+<meta property="og:type" content={pageType} />
+<meta property="og:locale" content={pageLang} />
+<meta property="og:url" content={pageUrl} />
+{pageShare && (
+	<>
+		<meta property="og:image" content={resolvedShareImageUrl} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+	</>
+)}
+<meta property="og:site_name" content={SITE_NAME} />

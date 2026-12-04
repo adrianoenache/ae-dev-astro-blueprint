@@ -5,6 +5,7 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 lerna-debug.log*
+pnpm-debug.log*
 
 # Diagnostic reports (https://nodejs.org/api/report.html)
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
@@ -68,6 +69,7 @@ web_modules/
 # dotenv environment variable files
 .env
 .env.*
+.env.production
 !.env.example
 
 # parcel-bundler cache (https://parceljs.org/)
@@ -80,11 +82,7 @@ out
 
 # Nuxt.js build / generate output
 .nuxt
-dist
 .output
-
-# NitroJS
-.nitro/
 
 # Gatsby files
 .cache/
@@ -148,10 +146,14 @@ vite.config.ts.timestamp-*
 # Astro generated types
 .astro/
 
-# Turbo Repo (https://turborepo.dev/)
+# Turbo Repo
 .turbo
 
-# Nx (https://nx.dev/)
-.nx/cache
-.nx/workspace-data
-.nx/migrate-runs
+# build output
+#dist/
+
+# macOS-specific files
+.DS_Store
+
+# jetbrains setting folder
+.idea/

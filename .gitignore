@@ -157,3 +157,13 @@ vite.config.ts.timestamp-*
 
 # jetbrains setting folder
 .idea/
+# Defence tooling local state (never commit)
+.defence-update-check.json
+.defence-update-decisions.json
+.md-links-cache.json
+.external-urls-cache.json
+lifecycle-monitor-report.md
+trust-report.md
+sbom.json
+.defence-profile.json
+

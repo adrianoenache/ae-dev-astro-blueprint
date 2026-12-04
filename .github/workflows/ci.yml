@@ -1,0 +1,85 @@
+# CI + Deploy — build, defence gates, and GitHub Pages publication.
+#
+# The deploy job runs only after every gate passes: the published site is
+# always built from a verified tree. (Previously `dist/` was versioned and
+# deployed without a build step.)
+#
+# Actions are pinned by full commit SHA (supply-chain layer: third-party
+# action pinning); the version tag is kept as a trailing comment.
+
+name: CI + Deploy
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Allow one concurrent deployment; do NOT cancel in-progress runs so
+# production deployments always complete.
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-defence:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies (frozen lockfile)
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test (adopted defence suite)
+        run: npm test
+
+      - name: Verify registry signatures
+        run: npm audit signatures
+
+      - name: Vulnerability audit
+        run: npm run defence:audit
+
+      - name: License check
+        run: npm run defence:license-check:fail
+
+      - name: Lockfile integrity
+        run: npm run defence:check-lockfile-integrity
+
+      - name: Secret scan
+        run: npm run defence:check-secrets
+
+      - name: Build site
+        run: npm run build
+
+      - name: Setup Pages
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        with:
+          path: ./dist/
+
+  deploy:
+    needs: build-and-defence
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

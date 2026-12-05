@@ -21,8 +21,13 @@ como padrão. Este projeto precisava decidir conscientemente.
 1. **MPL-2.0 passa a constar em `licensesCheck.allowed`** no
    `.sca-defence.config.json` deste projeto. O padrão do toolkit não muda —
    a exceção é local e documentada aqui.
-2. **LGPL-3.0-or-later permanece como aviso** (não-bloqueante), revisitado se
-   o gatilho de revisão abaixo ocorrer.
+2. **LGPL-3.0-or-later permanece como decisão consciente**, revisitada se o
+   gatilho de revisão abaixo ocorrer. *Atualização 2026-12-05:* o toolkit
+   passou a normalizar variantes SPDX (`-or-later`/`-only`), então os binários
+   do sharp/libvips casam com a família `LGPL-3.0` da política — a exceção foi
+   tornada explícita (`LGPL-3.0` removida de `prohibited` e adicionada a
+   `allowed` no `.sca-defence.config.json` local), pela mesma justificativa de
+   risco baixo documentada abaixo.
 
 ## Justificativa e análise de risco
 
@@ -55,4 +60,5 @@ como padrão. Este projeto precisava decidir conscientemente.
 - Qualquer novo pacote MPL-2.0 entra sem bloqueio — aceitável pela mesma
   análise (build-time), mas mudanças de **papel** (de ferramenta para código
   distribuído) exigem reavaliação.
-- Os avisos LGPL/CC0/BlueOak continuam visíveis nos relatórios de licença.
+- Os avisos CC0/BlueOak continuam visíveis nos relatórios de licença; LGPL
+  (sharp/libvips) agora consta como permitida por decisão explícita.

@@ -261,6 +261,10 @@ describe('install-defences', () => {
       const gitignore = fs.readFileSync(path.join(target, '.gitignore'), 'utf8')
       assert.ok(gitignore.includes('.defence-update-check.json'))
       assert.ok(gitignore.includes('.cache/'))
+      assert.ok(
+        gitignore.includes('.defence-profile.json'),
+        'profiler output must be gitignored in the target',
+      )
       // The known-dead-URLs list ships with the adopted test fixtures.
       assert.ok(
         fs.existsSync(path.join(target, '.github', 'known-dead-urls.md')),
@@ -331,6 +335,29 @@ describe('install-defences', () => {
         { encoding: 'utf8' },
       )
       assert.equal(res.status, 0, res.stderr)
+    } finally {
+      cleanup(target)
+    }
+  })
+
+  test('install skips byte-identical existing files without --force', () => {
+    // A target that prepared itself (copied .npmrc by hand) must not be
+    // punished with a hard abort — Fase M.2 dogfooding: the Astro blueprint
+    // carries this project's .npmrc verbatim.
+    const target = makeTempTarget()
+    const sourceNpmrc = fs.readFileSync(
+      path.join(__dirname, '..', '.npmrc'),
+      'utf8',
+    )
+    fs.writeFileSync(path.join(target, '.npmrc'), sourceNpmrc)
+    try {
+      assert.equal(main([target]), 0)
+      assert.equal(
+        fs.readdirSync(target).filter((f) => f.startsWith('.npmrc.backup-'))
+          .length,
+        0,
+        'identical files must not produce backups',
+      )
     } finally {
       cleanup(target)
     }

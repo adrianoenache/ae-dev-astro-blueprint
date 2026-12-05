@@ -30,7 +30,8 @@
       "BSD-2-Clause",
       "BSD-3-Clause",
       "ISC",
-      "0BSD"
+      "0BSD",
+      "LGPL-3.0"
     ],
     "prohibited": [
       "GPL-1.0",
@@ -38,9 +39,6 @@
       "GPL-3.0",
       "AGPL-1.0",
       "AGPL-3.0",
-      "LGPL-2.0",
-      "LGPL-2.1",
-      "LGPL-3.0",
       "MPL-1.0",
       "MPL-1.1",
       "UNLICENSED"

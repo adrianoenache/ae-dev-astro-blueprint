@@ -5,7 +5,7 @@ import sitemap from '@astrojs/sitemap';
 // https://astro.build/config
 export default defineConfig({
   site: "https://adrianoenache.github.io",
-  base: "/astro/",
+  base: "/ae-dev-astro-blueprint/",
   integrations: [sitemap()],
   build: {
     assets: '_resources',

@@ -1,11 +1,14 @@
-# CI + Deploy — build, defence gates, and GitHub Pages publication.
-#
-# The deploy job runs only after every gate passes: the published site is
-# always built from a verified tree. (Previously `dist/` was versioned and
-# deployed without a build step.)
+# CI + Deploy — each gate runs as its own job (same pattern as the
+# learn-supply-chain-attack-defence CI), so the Actions view shows exactly
+# which layer failed. The `build` job installs once and shares node_modules
+# as a tarball artifact (ZIP artifacts lose symlinks/executable bits).
+# `build-site` runs only after every gate passes; `deploy` publishes the
+# freshly built dist/ to GitHub Pages — nothing is deployed from an
+# unverified tree.
 #
 # Actions are pinned by full commit SHA (supply-chain layer: third-party
-# action pinning); the version tag is kept as a trailing comment.
+# action pinning), reusing the same pins validated by the toolkit's own CI;
+# the version tag is kept as a trailing comment.
 
 name: CI + Deploy
 
@@ -19,21 +22,23 @@ permissions:
   pages: write
   id-token: write
 
-# Allow one concurrent deployment; do NOT cancel in-progress runs so
+# Allow one concurrent pipeline per branch; do NOT cancel in-progress runs so
 # production deployments always complete.
 concurrency:
   group: "pages"
   cancel-in-progress: false
 
 jobs:
-  build-and-defence:
+  build:
+    name: Build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -41,44 +46,168 @@ jobs:
       - name: Install dependencies (frozen lockfile)
         run: npm ci
 
-      - name: Lint
+      - name: Create node_modules tarball preserving symlinks and permissions
+        run: tar --create --gzip --file node_modules.tar.gz node_modules/
+
+      - name: Upload node_modules tarball
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: node_modules-${{ github.run_id }}
+          path: node_modules.tar.gz
+          retention-days: 1
+          if-no-files-found: error
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    needs: build
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version-file: .nvmrc
+      - name: Download node_modules tarball
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with:
+          name: node_modules-${{ github.run_id }}
+      - name: Extract node_modules preserving symlinks and permissions
+        run: tar --extract --gzip --file node_modules.tar.gz
+      - name: Run linter
         run: npm run lint
 
-      - name: Test (adopted defence suite)
+  test:
+    name: Test (adopted defence suite)
+    runs-on: ubuntu-latest
+    needs: build
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version-file: .nvmrc
+      - name: Download node_modules tarball
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with:
+          name: node_modules-${{ github.run_id }}
+      - name: Extract node_modules preserving symlinks and permissions
+        run: tar --extract --gzip --file node_modules.tar.gz
+      - name: Run tests
         run: npm test
 
+  audit:
+    name: Audit (signatures + vulnerabilities)
+    runs-on: ubuntu-latest
+    needs: build
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version-file: .nvmrc
+      - name: Download node_modules tarball
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with:
+          name: node_modules-${{ github.run_id }}
+      - name: Extract node_modules preserving symlinks and permissions
+        run: tar --extract --gzip --file node_modules.tar.gz
       - name: Verify registry signatures
         run: npm audit signatures
-
       - name: Vulnerability audit
         run: npm run defence:audit
 
-      - name: License check
+  license-check:
+    name: License Check
+    runs-on: ubuntu-latest
+    needs: build
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version-file: .nvmrc
+      - name: Download node_modules tarball
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with:
+          name: node_modules-${{ github.run_id }}
+      - name: Extract node_modules preserving symlinks and permissions
+        run: tar --extract --gzip --file node_modules.tar.gz
+      - name: Run license check
         run: npm run defence:license-check:fail
 
-      - name: Lockfile integrity
+  lockfile-integrity:
+    name: Lockfile Integrity
+    runs-on: ubuntu-latest
+    needs: build
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version-file: .nvmrc
+      - name: Run lockfile integrity check
         run: npm run defence:check-lockfile-integrity
 
-      - name: Secret scan
+  secret-scan:
+    name: Secret Scan
+    runs-on: ubuntu-latest
+    needs: build
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version-file: .nvmrc
+      - name: Scan tracked files for secrets
         run: git ls-files -z | xargs -0 -r npm run defence:check-secrets --
 
+  build-site:
+    name: Build Site
+    runs-on: ubuntu-latest
+    needs: [lint, test, audit, license-check, lockfile-integrity, secret-scan]
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version-file: .nvmrc
+      - name: Download node_modules tarball
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with:
+          name: node_modules-${{ github.run_id }}
+      - name: Extract node_modules preserving symlinks and permissions
+        run: tar --extract --gzip --file node_modules.tar.gz
       - name: Build site
         run: npm run build
-
       - name: Setup Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
-
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: ./dist/
 
   deploy:
-    needs: build-and-defence
+    name: Deploy to GitHub Pages
+    needs: build-site
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Deploy to GitHub Pages
         id: deployment

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "installedAt": "2026-12-04T23:38:56.001Z",
+  "installedAt": "2026-12-05T00:34:07.917Z",
   "files": [
     {
       "path": ".npmrc",
@@ -25,6 +25,10 @@
     {
       "path": "biome.json",
       "hash": "7cf693e7876de1c0e963f9599790d36f7f5447d711851f0016e80a80a6c6d248"
+    },
+    {
+      "path": "tools/package.json",
+      "hash": "8005a3491db7d92f36ac66369861589f9c47123d3a7c71e643fc2c06168cd45a"
     },
     {
       "path": "tools/add-package.js",
@@ -172,7 +176,7 @@
     },
     {
       "path": "tools/install-defences.js",
-      "hash": "334802ad8f3e713bd4f037be6fa7573a5d7ffd5b70316ee5d6e7623b466cbad6"
+      "hash": "59fd094bcb867d065f262bf3c4c38d1abcb435fc5692f33baa6d28c4f9ab8ca6"
     },
     {
       "path": "tools/monitor-install.js",
@@ -184,7 +188,7 @@
     },
     {
       "path": "tools/install-defences.test.js",
-      "hash": "5db4fb84e5ed3dd9793e1a7bf24556b0c435256d24e8f4581ebb7d7bc8d97a42"
+      "hash": "1a98976f17eefa445c8aac1e0f19b1cfb6c200ff843f02d3be7b9d31581c6128"
     },
     {
       "path": "tools/integration.test.js",
@@ -212,7 +216,7 @@
     },
     {
       "path": "tools/update-badge.test.js",
-      "hash": "d3caf1d1b5cac094ac631931b163680258d6a8588a3e083889448f06bb6a32c0"
+      "hash": "ab62a8690407774d2c82f509b24fcd71b2a1736b828fbac2f2e192f98a1fad12"
     },
     {
       "path": "tools/update-engines.js",

@@ -60,7 +60,7 @@ jobs:
         run: npm run defence:check-lockfile-integrity
 
       - name: Secret scan
-        run: npm run defence:check-secrets
+        run: git ls-files -z | xargs -0 -r npm run defence:check-secrets --
 
       - name: Build site
         run: npm run build
